@@ -1,5 +1,5 @@
-import type { CapitalFlowPoint, DailyCapitalFlowPoint } from '../types';
-import { type Fetcher, eastSecid, fetchJson, finiteNumber } from '../common';
+import type { CapitalFlowPoint, DailyCapitalFlowPoint } from '../types.js';
+import { type Fetcher, eastSecid, fetchJson, finiteNumber } from '../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;

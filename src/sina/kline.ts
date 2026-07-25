@@ -1,5 +1,5 @@
-import type { Frequency, KlineBar } from '../types';
-import { type Fetcher, fetchJson, finiteNumber } from '../common';
+import type { Frequency, KlineBar } from '../types.js';
+import { type Fetcher, fetchJson, finiteNumber } from '../common.js';
 
 type SinaKlineRow = {
   day: string;

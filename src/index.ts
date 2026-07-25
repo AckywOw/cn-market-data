@@ -1,10 +1,23 @@
-import type { Frequency, KlineBar, StockOrderBook, StockTradeTick } from './types';
-import { type Fetcher } from './common';
+import type { Frequency, KlineBar, StockOrderBook, StockTradeTick } from './types.js';
+import { type Fetcher } from './common.js';
+
+export type { Fetcher } from './common.js';
+export type {
+  CapitalFlowPoint,
+  DailyCapitalFlowPoint,
+  Frequency,
+  KlineBar,
+  OrderBookLevel,
+  StockDividendRecord,
+  StockMarginFinancingRecord,
+  StockOrderBook,
+  StockTradeTick,
+} from './types.js';
 import {
   buildSinaKlineUrl,
   getSinaKlineBars,
   parseSinaBars,
-} from './sina/kline';
+} from './sina/kline.js';
 import {
   buildTencentDayUrl,
   buildTencentMinuteUrl,
@@ -12,7 +25,7 @@ import {
   getTencentMinuteKlineBars,
   parseTencentDayBars,
   parseTencentMinuteBars,
-} from './tencent/kline';
+} from './tencent/kline.js';
 import {
   buildTencentOrderBookUrl,
   buildTencentTradeTicksUrl,
@@ -20,14 +33,14 @@ import {
   getTencentTradeTicks,
   parseTencentOrderBook,
   parseTencentTradeTicks,
-} from './tencent/realtime';
+} from './tencent/realtime.js';
 import {
   buildBaiduQuotationUrl,
   getBaiduOrderBook,
   getBaiduTradeTicks,
   parseBaiduOrderBook,
   parseBaiduTradeTicks,
-} from './baidu/quotation';
+} from './baidu/quotation.js';
 import {
   buildEastDailyCapitalFlowUrl,
   buildEastMinuteCapitalFlowUrl,
@@ -35,15 +48,15 @@ import {
   getMinuteCapitalFlow,
   parseEastDailyCapitalFlow,
   parseEastMinuteCapitalFlow,
-} from './eastmoney/capital-flow';
+} from './eastmoney/capital-flow.js';
 import {
   buildEastFundDividendUrl,
   buildEastStockDividendUrl,
   getDividendRecords,
   parseEastFundDividends,
   parseEastStockDividends,
-} from './eastmoney/dividend';
-import { buildEastMarginFinancingUrl, getMarginFinancingRecords, parseEastMarginFinancing } from './eastmoney/margin';
+} from './eastmoney/dividend.js';
+import { buildEastMarginFinancingUrl, getMarginFinancingRecords, parseEastMarginFinancing } from './eastmoney/margin.js';
 
 export type GetKlineBarsOptions = {
   frequency?: Frequency;

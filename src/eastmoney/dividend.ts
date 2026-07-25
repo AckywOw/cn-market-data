@@ -1,5 +1,5 @@
-import type { StockDividendRecord } from '../types';
-import { type Fetcher, dateOnly, fetchJson, optionalNumber, rawCode } from '../common';
+import type { StockDividendRecord } from '../types.js';
+import { type Fetcher, dateOnly, fetchJson, optionalNumber, rawCode } from '../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;

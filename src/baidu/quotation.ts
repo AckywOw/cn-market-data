@@ -1,6 +1,6 @@
-import type { StockOrderBook, StockTradeTick } from '../types';
-import { type Fetcher, fetchJson, rawCode, shanghaiTimeFromSeconds, finiteNumber } from '../common';
-import { orderBookLevel } from '../order-book';
+import type { StockOrderBook, StockTradeTick } from '../types.js';
+import { type Fetcher, fetchJson, rawCode, shanghaiTimeFromSeconds, finiteNumber } from '../common.js';
+import { orderBookLevel } from '../order-book.js';
 
 export function buildBaiduQuotationUrl(code: string): string {
   const stockCode = rawCode(code);

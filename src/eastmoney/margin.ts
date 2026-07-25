@@ -1,5 +1,5 @@
-import type { StockMarginFinancingRecord } from '../types';
-import { type Fetcher, assignNumber, fetchJson, rawCode } from '../common';
+import type { StockMarginFinancingRecord } from '../types.js';
+import { type Fetcher, assignNumber, fetchJson, rawCode } from '../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;
