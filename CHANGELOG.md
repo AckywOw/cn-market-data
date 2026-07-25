@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-07-25
+
+### Changed
+
+- **Tests are live-only:** `npm test` hits real upstreams for every Facade API. Removed mocked network / parser unit suites.
+- Expanded live coverage: kline `1d`/`1w`/`15m`, order book, ticks, minute/daily capital flow (+ date filter), margin financing, stock + ETF dividends.
+
 ## [1.2.0] - 2026-07-25
 
 ### Added
@@ -52,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial public release: kline, order book, trade ticks, capital flow, margin financing, dividends.
 
+[1.3.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/rookie-ricardo/cn-market-data/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v1.0.0...v1.1.0

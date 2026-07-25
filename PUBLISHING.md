@@ -26,7 +26,7 @@ From `1.0.0` onward, treat public Facade signatures and documented error semanti
 #    - CHANGELOG.md (add a new ## [x.y.z] section)
 #    - README only if API/docs changed
 
-# 2) Verify
+# 2) Verify (live upstream; needs network)
 npm test
 npm run build
 

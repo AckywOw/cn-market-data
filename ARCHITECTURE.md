@@ -28,7 +28,8 @@ Consumer
 1. One vendor module owns one upstream protocol.
 2. Prefer `fetch*` naming for adapter entry functions that the Facade calls (`fetchDividendRecords`, …). Vendor-prefixed names like `getSinaKlineBars` are fine when the prefix already marks them as internal.
 3. Adapters trust the code string already normalized by the Facade; they do not re-validate market scope unless needed for URL shaping.
-4. Repo tests may import `src/vendors/**` directly. npm consumers cannot.
+4. Repo tests may import `src/vendors/**` directly if needed. npm consumers cannot.
+5. Facade tests use **real upstream HTTP only** (no mocked `fetcher`). `npm test` is the live suite.
 
 ## Adding a capability
 

@@ -14,10 +14,13 @@ npm install cn-market-data
 
 ### Tests
 
+All Facade tests hit **real upstreams** (no mocked network):
+
 ```bash
-npm test           # unit + Facade contract (mocked network)
-npm run test:live  # real upstream smoke for all Facade APIs
+npm test
 ```
+
+Coverage: `assertMarketCode`, `getKlineBars` (1d / 1w / 15m, stock + ETF), `getOrderBook`, `getTradeTicks`, `getMinuteCapitalFlow`, `getDailyCapitalFlow`, `getMarginFinancingRecords`, `getDividendRecords` (stock + ETF).
 
 ## Market scope
 

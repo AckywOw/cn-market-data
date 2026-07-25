@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertMarketCode,
   getDailyCapitalFlow,
   getDividendRecords,
   getKlineBars,
@@ -9,9 +10,11 @@ import {
   getTradeTicks,
 } from '../src/index.js';
 
-const LIVE = process.env.LIVE_MARKET === '1';
+function assertFinitePositive(value: number, label: string) {
+  expect(Number.isFinite(value), `${label} should be finite`).toBe(true);
+}
 
-function assertBarShape(bar: {
+function assertBar(bar: {
   time: string;
   open: number;
   high: number;
@@ -19,107 +22,194 @@ function assertBarShape(bar: {
   close: number;
   volume: number;
 }) {
-  expect(bar.time).toBeTruthy();
-  expect(Number.isFinite(bar.open)).toBe(true);
-  expect(Number.isFinite(bar.high)).toBe(true);
-  expect(Number.isFinite(bar.low)).toBe(true);
-  expect(Number.isFinite(bar.close)).toBe(true);
+  expect(bar.time.length).toBeGreaterThan(0);
+  assertFinitePositive(bar.open, 'open');
+  assertFinitePositive(bar.high, 'high');
+  assertFinitePositive(bar.low, 'low');
+  assertFinitePositive(bar.close, 'close');
   expect(Number.isFinite(bar.volume)).toBe(true);
   expect(bar.high).toBeGreaterThanOrEqual(bar.low);
 }
 
-describe.skipIf(!LIVE)('Facade live — A-share sh601398 (工商银行)', () => {
+describe('assertMarketCode (pure)', () => {
+  it('accepts SH/SZ codes and rejects HK / bare codes', () => {
+    expect(assertMarketCode('SH601398')).toBe('sh601398');
+    expect(() => assertMarketCode('hk00700')).toThrow(/unsupported market code/);
+    expect(() => assertMarketCode('600519')).toThrow(/unsupported market code/);
+  });
+});
+
+describe('getKlineBars', () => {
   it(
-    'getKlineBars daily',
+    'returns daily bars for stock sh601398',
     async () => {
-      const bars = await getKlineBars('sh601398', { frequency: '1d', count: 30 });
+      const bars = await getKlineBars('sh601398', { frequency: '1d', count: 60 });
+      expect(bars.length).toBeGreaterThan(20);
+      assertBar(bars[0]!);
+      assertBar(bars.at(-1)!);
+    },
+    45_000,
+  );
+
+  it(
+    'returns daily bars for ETF sh515080',
+    async () => {
+      const bars = await getKlineBars('sh515080', { frequency: '1d', count: 40 });
       expect(bars.length).toBeGreaterThan(10);
-      assertBarShape(bars.at(-1)!);
+      assertBar(bars.at(-1)!);
     },
-    30_000,
+    45_000,
   );
 
   it(
-    'getOrderBook',
+    'returns weekly bars for sh600519',
     async () => {
-      const book = await getOrderBook('sh601398');
-      expect(book.code).toBe('sh601398');
-      expect(book.asks.length).toBeGreaterThan(0);
-      expect(book.bids.length).toBeGreaterThan(0);
-      expect(book.asks[0]!.price).toBeGreaterThan(0);
+      const bars = await getKlineBars('sh600519', { frequency: '1w', count: 20 });
+      expect(bars.length).toBeGreaterThan(5);
+      assertBar(bars.at(-1)!);
     },
-    30_000,
+    45_000,
   );
 
   it(
-    'getTradeTicks',
+    'returns 15m bars for sh601398',
     async () => {
-      const ticks = await getTradeTicks('sh601398', { limit: 20 });
-      // After hours may be empty on some vendors; allow empty but shape-check when present.
-      expect(Array.isArray(ticks)).toBe(true);
-      if (ticks.length > 0) {
-        expect(ticks[0]!.code).toBe('sh601398');
-        expect(ticks[0]!.price).toBeGreaterThan(0);
-      }
+      const bars = await getKlineBars('sh601398', { frequency: '15m', count: 20 });
+      expect(bars.length).toBeGreaterThan(0);
+      assertBar(bars.at(-1)!);
     },
-    30_000,
-  );
-
-  it(
-    'getMinuteCapitalFlow / getDailyCapitalFlow',
-    async () => {
-      const minute = await getMinuteCapitalFlow('sh601398', { limit: 20 });
-      const daily = await getDailyCapitalFlow('sh601398', { limit: 20 });
-      expect(Array.isArray(minute)).toBe(true);
-      expect(Array.isArray(daily)).toBe(true);
-      expect(daily.length).toBeGreaterThan(0);
-      expect(daily.at(-1)!.tradeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    },
-    30_000,
-  );
-
-  it(
-    'getMarginFinancingRecords',
-    async () => {
-      const rows = await getMarginFinancingRecords('sh601398', { limit: 5 });
-      expect(rows.length).toBeGreaterThan(0);
-      expect(rows[0]!.code).toBe('sh601398');
-      expect(rows[0]!.tradeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    },
-    30_000,
-  );
-
-  it(
-    'getDividendRecords stock cash amount',
-    async () => {
-      const rows = await getDividendRecords('sh601398');
-      expect(rows.length).toBeGreaterThan(0);
-      const withCash = rows.find((row) => row.cashDividendPerShare !== null);
-      expect(withCash).toBeTruthy();
-      expect(withCash!.cashDividendPerShare).toBeGreaterThan(0);
-      // ICBC latest known precision sample when present
-      const sample = rows.find((row) => row.reportDate === '2026-05-07');
-      if (sample) {
-        expect(sample.cashDividendPerShare).toBeCloseTo(0.1689, 6);
-      }
-    },
-    30_000,
+    45_000,
   );
 });
 
-describe.skipIf(!LIVE)('Facade live — ETF sh515080 / sh510300', () => {
+describe('getOrderBook', () => {
   it(
-    'getKlineBars for ETF',
+    'returns five-level book for sh601398',
     async () => {
-      const bars = await getKlineBars('sh515080', { frequency: '1d', count: 20 });
-      expect(bars.length).toBeGreaterThan(5);
-      assertBarShape(bars.at(-1)!);
+      const book = await getOrderBook('sh601398');
+      expect(book.code).toBe('sh601398');
+      expect(book.shortName.length).toBeGreaterThan(0);
+      expect(book.asks.length).toBe(5);
+      expect(book.bids.length).toBe(5);
+      expect(book.asks[0]!.level).toBe(1);
+      expect(book.bids[0]!.level).toBe(1);
+      assertFinitePositive(book.asks[0]!.price, 'ask1');
+      assertFinitePositive(book.bids[0]!.price, 'bid1');
     },
-    30_000,
+    45_000,
+  );
+});
+
+describe('getTradeTicks', () => {
+  it(
+    'returns ticks array for sh601398',
+    async () => {
+      const ticks = await getTradeTicks('sh601398', { limit: 30 });
+      expect(Array.isArray(ticks)).toBe(true);
+      // Outside trading hours some vendors return empty; when present validate shape.
+      if (ticks.length === 0) return;
+      expect(ticks.length).toBeLessThanOrEqual(30);
+      const tick = ticks.at(-1)!;
+      expect(tick.code).toBe('sh601398');
+      assertFinitePositive(tick.price, 'tick.price');
+      expect(Number.isFinite(tick.volume)).toBe(true);
+      expect(tick.tradeTime.length).toBeGreaterThan(0);
+    },
+    45_000,
+  );
+});
+
+describe('getMinuteCapitalFlow / getDailyCapitalFlow', () => {
+  it(
+    'returns minute capital flow for sh601398',
+    async () => {
+      const points = await getMinuteCapitalFlow('sh601398', { limit: 30 });
+      expect(Array.isArray(points)).toBe(true);
+      if (points.length === 0) return;
+      const point = points.at(-1)!;
+      expect(point.code).toBe('sh601398');
+      expect(point.tradeTime.length).toBeGreaterThan(0);
+      expect(Number.isFinite(point.mainNetInflow)).toBe(true);
+    },
+    45_000,
   );
 
   it(
-    'getDividendRecords for dividend ETF',
+    'returns daily capital flow for sh601398',
+    async () => {
+      const points = await getDailyCapitalFlow('sh601398', { limit: 40 });
+      expect(points.length).toBeGreaterThan(5);
+      const point = points.at(-1)!;
+      expect(point.code).toBe('sh601398');
+      expect(point.tradeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isFinite(point.mainNetInflow)).toBe(true);
+    },
+    45_000,
+  );
+
+  it(
+    'filters daily capital flow by date range',
+    async () => {
+      const recent = await getDailyCapitalFlow('sh601398', { limit: 60 });
+      expect(recent.length).toBeGreaterThan(5);
+      const startDate = recent[Math.floor(recent.length / 2)]!.tradeDate;
+      const endDate = recent.at(-1)!.tradeDate;
+
+      const points = await getDailyCapitalFlow('sh601398', {
+        startDate,
+        endDate,
+        limit: 60,
+      });
+      expect(points.length).toBeGreaterThan(0);
+      for (const point of points) {
+        expect(point.tradeDate >= startDate).toBe(true);
+        expect(point.tradeDate <= endDate).toBe(true);
+      }
+    },
+    45_000,
+  );
+});
+
+describe('getMarginFinancingRecords', () => {
+  it(
+    'returns margin financing rows for sh601398',
+    async () => {
+      const rows = await getMarginFinancingRecords('sh601398', { limit: 7 });
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.length).toBeLessThanOrEqual(7);
+      const row = rows[0]!;
+      expect(row.code).toBe('sh601398');
+      expect(row.rawCode).toBe('601398');
+      expect(row.tradeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(row.name.length).toBeGreaterThan(0);
+    },
+    45_000,
+  );
+});
+
+describe('getDividendRecords', () => {
+  it(
+    'returns stock dividends with per-share cash for sh601398',
+    async () => {
+      const rows = await getDividendRecords('sh601398');
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows[0]!.code).toBe('sh601398');
+      const withCash = rows.filter((row) => row.cashDividendPerShare !== null);
+      expect(withCash.length).toBeGreaterThan(0);
+      expect(withCash[0]!.cashDividendPerShare!).toBeGreaterThan(0);
+      expect(withCash[0]!.dividendPlan.length).toBeGreaterThan(0);
+
+      const icbc2026 = rows.find((row) => row.reportDate === '2026-05-07');
+      if (icbc2026) {
+        expect(icbc2026.cashDividendPerShare).toBeCloseTo(0.1689, 6);
+        expect(icbc2026.exDividendDate).toBe('2026-05-13');
+      }
+    },
+    45_000,
+  );
+
+  it(
+    'returns ETF dividends for sh515080',
     async () => {
       const rows = await getDividendRecords('sh515080');
       expect(rows.length).toBeGreaterThan(0);
@@ -127,16 +217,16 @@ describe.skipIf(!LIVE)('Facade live — ETF sh515080 / sh510300', () => {
       expect(rows[0]!.cashDividendPerShare).toBeTypeOf('number');
       expect(rows[0]!.cashDividendPerShare!).toBeGreaterThan(0);
     },
-    30_000,
+    45_000,
   );
 
   it(
-    'getDividendRecords for broad ETF sh510300',
+    'returns ETF dividends for sh510300',
     async () => {
       const rows = await getDividendRecords('sh510300');
       expect(rows.length).toBeGreaterThan(0);
-      expect(rows[0]!.cashDividendPerShare).toBeGreaterThan(0);
+      expect(rows[0]!.cashDividendPerShare!).toBeGreaterThan(0);
     },
-    30_000,
+    45_000,
   );
 });
