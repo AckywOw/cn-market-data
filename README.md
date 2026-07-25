@@ -12,6 +12,13 @@ npm install cn-market-data
 **Maintainer release steps:** see [PUBLISHING.md](./PUBLISHING.md).  
 **Changelog:** see [CHANGELOG.md](./CHANGELOG.md).
 
+### Tests
+
+```bash
+npm test           # unit + Facade contract (mocked network)
+npm run test:live  # real upstream smoke for all Facade APIs
+```
+
 ## Market scope
 
 | In scope | Out of scope |
