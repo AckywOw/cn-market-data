@@ -1,7 +1,7 @@
 {
   "name": "cn-market-data",
-  "version": "0.1.1",
-  "description": "A-share / China ETF market data adapters: kline, order book, ticks, capital flow, margin financing, and dividends.",
+  "version": "1.0.0",
+  "description": "A-share and China ETF market data adapters (SH/SZ only): kline, order book, ticks, capital flow, margin financing, dividends. Hong Kong not supported.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,6 +14,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {

@@ -1,5 +1,22 @@
 export type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
+/** A-share / China ETF codes only: sh###### or sz######. */
+const MARKET_CODE_PATTERN = /^(sh|sz)\d{6}$/;
+
+/**
+ * Normalize and validate a market code.
+ * Supports A-share and China-listed ETFs. Hong Kong / US codes are rejected.
+ */
+export function assertMarketCode(code: string): string {
+  const normalized = String(code).trim().toLowerCase();
+  if (!MARKET_CODE_PATTERN.test(normalized)) {
+    throw new Error(
+      `unsupported market code: ${code}; expected sh###### or sz###### (A-share / China ETF only)`,
+    );
+  }
+  return normalized;
+}
+
 export function rawCode(code: string): string {
   return code.slice(2);
 }

@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-07-25
+
+### Added
+
+- `assertMarketCode()` — Facade entry points reject non A-share / China ETF codes (`hk*`, bare digits, etc.).
+- Documented market scope, price-adjustment behavior, and error semantics in README.
+- `PUBLISHING.md` for local version bump → git tag → npm publish.
+
+### Changed
+
+- **Breaking (vs 0.x):** invalid market codes now throw before any upstream request.
+- Package scope clarified as **A-share + China-listed ETF only** (Hong Kong not supported).
+
+## [0.1.1] - 2026-07-25
+
+### Added
+
+- Detailed Facade API documentation in README.
+
+## [0.1.0] - 2026-07-25
+
+### Added
+
+- Initial public release: kline, order book, trade ticks, capital flow, margin financing, dividends.
+
+[1.0.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v0.1.1...v1.0.0
+[0.1.1]: https://github.com/rookie-ricardo/cn-market-data/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/rookie-ricardo/cn-market-data/releases/tag/v0.1.0

@@ -8,16 +8,60 @@ A-share / China ETF market data adapters for Node.js and Cloudflare Workers.
 npm install cn-market-data
 ```
 
+**Maintainer release steps:** see [PUBLISHING.md](./PUBLISHING.md).  
+**Changelog:** see [CHANGELOG.md](./CHANGELOG.md).
+
+## Market scope
+
+| In scope | Out of scope |
+|---|---|
+| Shanghai / Shenzhen A-shares (`sh######`, `sz######`) | Hong Kong (`hk#####`) |
+| China-listed ETFs on SH/SZ (e.g. `sh510300`, `sh515080`) | US / other overseas markets |
+| | TradingView universe screening |
+
+Facade entry points call `assertMarketCode()` first. Invalid codes throw immediately; they are never sent upstream.
+
+---
+
 ## Conventions
 
 | Item | Rule |
 |---|---|
-| Stock / ETF code | Prefixed format: `sh600519`, `sz000001`, `sh510300`, `sh515080` |
+| Stock / ETF code | `sh######` / `sz######` only (case-insensitive; normalized to lowercase) |
 | Currency | CNY yuan unless noted |
 | Volume | Shares (股) for stocks; fund units (份) for ETF dividends |
 | Custom runtime | Pass `fetcher` (same shape as `fetch`) for Workers / tests |
 
 Upstream vendors are unofficial public endpoints. Expect rate limits and occasional schema drift.
+
+---
+
+## Price adjustment (复权)
+
+| Path | Adjustment |
+|---|---|
+| Day / week / month via **Sina** (primary) | Vendor default bars from `CN_MarketData.getKLineData` (not an explicit qfq/hfq switch) |
+| Day / week / month via **Tencent** (fallback) | **前复权 (`qfq`)** — URL param ends with `,qfq` |
+| Minute bars | Intraday raw prints; no historical adjustment |
+
+If you need a guaranteed adjustment mode, prefer documenting which vendor path you hit, or pin behavior in your own layer.
+
+---
+
+## Error semantics
+
+| API | Invalid code | Upstream / empty data |
+|---|---|---|
+| `assertMarketCode` | **throws** | — |
+| `getKlineBars` | **throws** | Primary fails → fallback; if both fail, **throws** |
+| `getOrderBook` | **throws** | Both vendors empty → **throws** (`没有五档行情数据`) |
+| `getTradeTicks` | **throws** | Baidu empty → Tencent; may return `[]` or **throw** if Tencent fails |
+| `getMinuteCapitalFlow` | **throws** | Missing payload → **`[]`** |
+| `getDailyCapitalFlow` | **throws** | Missing payload → **`[]`** |
+| `getMarginFinancingRecords` | **throws** | Missing payload → **`[]`** |
+| `getDividendRecords` | **throws** | No stock/fund rows → **`[]`** |
+
+Network / HTTP failures from `fetcher` generally **throw**.
 
 ---
 
@@ -40,7 +84,7 @@ OHLCV bars with vendor fallback.
 
 | Frequency | Primary | Fallback |
 |---|---|---|
-| `1d` / `1w` / `1M` | Sina | Tencent `fqkline` (qfq / 前复权) |
+| `1d` / `1w` / `1M` | Sina (vendor default) | Tencent `fqkline` (**qfq** 前复权) |
 | `1m` | Tencent | — |
 | `5m` / `15m` / `30m` / `60m` | Sina | Tencent minute |
 
@@ -306,6 +350,9 @@ Also exported for testing / custom pipelines:
 **Parsers:**  
 `parseSinaBars`, `parseTencentDayBars`, `parseTencentMinuteBars`, `parseTencentOrderBook`, `parseTencentTradeTicks`, `parseBaiduOrderBook`, `parseBaiduTradeTicks`, `parseEastMinuteCapitalFlow`, `parseEastDailyCapitalFlow`, `parseEastMarginFinancing`, `parseEastStockDividends`, `parseEastFundDividends`
 
+**Helpers:**  
+`assertMarketCode`
+
 **Types:**  
 `Fetcher`, `Frequency`, `KlineBar`, `OrderBookLevel`, `StockOrderBook`, `StockTradeTick`, `CapitalFlowPoint`, `DailyCapitalFlowPoint`, `StockMarginFinancingRecord`, `StockDividendRecord`, `GetKlineBarsOptions`
 
@@ -328,8 +375,8 @@ await getKlineBars('sh600519', {
 ## Notes / limits
 
 - Day/week/month history depth is bounded by upstream APIs (~1000 bars).
-- Dividend precision for stocks follows East Money `PRETAX_BONUS_RMB` (e.g. ICBC `1.689` / 10 = `0.1689`), not rounded Baidu text.
-- This package does **not** include TradingView universe screening; codes are caller-supplied.
+- Dividend precision for stocks follows East Money `PRETAX_BONUS_RMB` (e.g. ICBC `1.689` / 10 = `0.1689`).
+- Hong Kong / overseas symbols are rejected by design.
 - Not financial advice; data is for engineering / research use.
 
 ## License
