@@ -8,6 +8,7 @@ A-share / China ETF market data adapters for Node.js and Cloudflare Workers.
 npm install cn-market-data
 ```
 
+**Architecture:** see [ARCHITECTURE.md](./ARCHITECTURE.md).  
 **Maintainer release steps:** see [PUBLISHING.md](./PUBLISHING.md).  
 **Changelog:** see [CHANGELOG.md](./CHANGELOG.md).
 
@@ -340,21 +341,17 @@ const etf = await getDividendRecords('sh515080');
 
 ---
 
-## Low-level exports
+## Public surface
 
-Also exported for testing / custom pipelines:
+Only the Facade is published:
 
-**URL builders:**  
-`buildSinaKlineUrl`, `buildTencentDayUrl`, `buildTencentMinuteUrl`, `buildTencentOrderBookUrl`, `buildTencentTradeTicksUrl`, `buildBaiduQuotationUrl`, `buildEastMinuteCapitalFlowUrl`, `buildEastDailyCapitalFlowUrl`, `buildEastMarginFinancingUrl`, `buildEastStockDividendUrl`, `buildEastFundDividendUrl`
+| Category | Exports |
+|---|---|
+| Methods | `getKlineBars`, `getOrderBook`, `getTradeTicks`, `getMinuteCapitalFlow`, `getDailyCapitalFlow`, `getMarginFinancingRecords`, `getDividendRecords`, `assertMarketCode` |
+| Options | `RequestOptions`, `LimitOptions`, `GetKlineBarsOptions`, `GetDailyCapitalFlowOptions` |
+| Types | `Fetcher`, `Frequency`, `KlineBar`, `OrderBookLevel`, `StockOrderBook`, `StockTradeTick`, `CapitalFlowPoint`, `DailyCapitalFlowPoint`, `StockMarginFinancingRecord`, `StockDividendRecord` |
 
-**Parsers:**  
-`parseSinaBars`, `parseTencentDayBars`, `parseTencentMinuteBars`, `parseTencentOrderBook`, `parseTencentTradeTicks`, `parseBaiduOrderBook`, `parseBaiduTradeTicks`, `parseEastMinuteCapitalFlow`, `parseEastDailyCapitalFlow`, `parseEastMarginFinancing`, `parseEastStockDividends`, `parseEastFundDividends`
-
-**Helpers:**  
-`assertMarketCode`
-
-**Types:**  
-`Fetcher`, `Frequency`, `KlineBar`, `OrderBookLevel`, `StockOrderBook`, `StockTradeTick`, `CapitalFlowPoint`, `DailyCapitalFlowPoint`, `StockMarginFinancingRecord`, `StockDividendRecord`, `GetKlineBarsOptions`
+Vendor `build*` / `parse*` helpers are **not** part of the public API (repo-internal only).
 
 ---
 

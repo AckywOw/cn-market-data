@@ -1,5 +1,28 @@
-import type { Frequency, KlineBar, StockOrderBook, StockTradeTick } from './types.js';
+/**
+ * Public Facade — the only supported entry for consumers.
+ * Vendor URL builders / parsers live under src/vendors/ and are not exported.
+ */
+import type {
+  CapitalFlowPoint,
+  DailyCapitalFlowPoint,
+  Frequency,
+  KlineBar,
+  StockDividendRecord,
+  StockMarginFinancingRecord,
+  StockOrderBook,
+  StockTradeTick,
+} from './types.js';
 import { assertMarketCode, type Fetcher } from './common.js';
+import { getSinaKlineBars } from './vendors/sina/kline.js';
+import { getTencentDayKlineBars, getTencentMinuteKlineBars } from './vendors/tencent/kline.js';
+import { getTencentOrderBook, getTencentTradeTicks } from './vendors/tencent/realtime.js';
+import { getBaiduOrderBook, getBaiduTradeTicks } from './vendors/baidu/quotation.js';
+import {
+  fetchDailyCapitalFlow,
+  fetchMinuteCapitalFlow,
+} from './vendors/eastmoney/capital-flow.js';
+import { fetchDividendRecords } from './vendors/eastmoney/dividend.js';
+import { fetchMarginFinancingRecords } from './vendors/eastmoney/margin.js';
 
 export type { Fetcher } from './common.js';
 export { assertMarketCode } from './common.js';
@@ -14,65 +37,25 @@ export type {
   StockOrderBook,
   StockTradeTick,
 } from './types.js';
-import {
-  buildSinaKlineUrl,
-  getSinaKlineBars,
-  parseSinaBars,
-} from './sina/kline.js';
-import {
-  buildTencentDayUrl,
-  buildTencentMinuteUrl,
-  getTencentDayKlineBars,
-  getTencentMinuteKlineBars,
-  parseTencentDayBars,
-  parseTencentMinuteBars,
-} from './tencent/kline.js';
-import {
-  buildTencentOrderBookUrl,
-  buildTencentTradeTicksUrl,
-  getTencentOrderBook,
-  getTencentTradeTicks,
-  parseTencentOrderBook,
-  parseTencentTradeTicks,
-} from './tencent/realtime.js';
-import {
-  buildBaiduQuotationUrl,
-  getBaiduOrderBook,
-  getBaiduTradeTicks,
-  parseBaiduOrderBook,
-  parseBaiduTradeTicks,
-} from './baidu/quotation.js';
-import {
-  buildEastDailyCapitalFlowUrl,
-  buildEastMinuteCapitalFlowUrl,
-  getDailyCapitalFlow as fetchDailyCapitalFlow,
-  getMinuteCapitalFlow as fetchMinuteCapitalFlow,
-  parseEastDailyCapitalFlow,
-  parseEastMinuteCapitalFlow,
-} from './eastmoney/capital-flow.js';
-import {
-  buildEastFundDividendUrl,
-  buildEastStockDividendUrl,
-  getDividendRecords as fetchDividendRecords,
-  parseEastFundDividends,
-  parseEastStockDividends,
-} from './eastmoney/dividend.js';
-import {
-  buildEastMarginFinancingUrl,
-  getMarginFinancingRecords as fetchMarginFinancingRecords,
-  parseEastMarginFinancing,
-} from './eastmoney/margin.js';
 
-export type GetKlineBarsOptions = {
-  frequency?: Frequency;
-  count?: number;
-  endDate?: string;
+/** Shared request options for all Facade methods. */
+export type RequestOptions = {
   fetcher?: Fetcher;
 };
 
-type FetchOptions = {
-  fetcher?: Fetcher;
+export type LimitOptions = RequestOptions & {
   limit?: number;
+};
+
+export type GetKlineBarsOptions = RequestOptions & {
+  frequency?: Frequency;
+  count?: number;
+  endDate?: string;
+};
+
+export type GetDailyCapitalFlowOptions = LimitOptions & {
+  startDate?: string;
+  endDate?: string;
 };
 
 const DEFAULT_TRADE_TICK_COUNT = 60;
@@ -102,7 +85,7 @@ export async function getKlineBars(code: string, options: GetKlineBarsOptions = 
   }
 }
 
-export async function getOrderBook(code: string, options: { fetcher?: Fetcher } = {}): Promise<StockOrderBook> {
+export async function getOrderBook(code: string, options: RequestOptions = {}): Promise<StockOrderBook> {
   const normalized = assertMarketCode(code);
   const fetcher = options.fetcher ?? fetch;
 
@@ -121,7 +104,7 @@ export async function getOrderBook(code: string, options: { fetcher?: Fetcher } 
   return orderBook;
 }
 
-export async function getTradeTicks(code: string, options: FetchOptions = {}): Promise<StockTradeTick[]> {
+export async function getTradeTicks(code: string, options: LimitOptions = {}): Promise<StockTradeTick[]> {
   const normalized = assertMarketCode(code);
   const fetcher = options.fetcher ?? fetch;
   const limit = options.limit ?? DEFAULT_TRADE_TICK_COUNT;
@@ -136,56 +119,27 @@ export async function getTradeTicks(code: string, options: FetchOptions = {}): P
   return (await getTencentTradeTicks(normalized, fetcher)).slice(-limit);
 }
 
-export async function getMinuteCapitalFlow(
-  code: string,
-  options: FetchOptions = {},
-): Promise<Awaited<ReturnType<typeof fetchMinuteCapitalFlow>>> {
+export async function getMinuteCapitalFlow(code: string, options: LimitOptions = {}): Promise<CapitalFlowPoint[]> {
   return fetchMinuteCapitalFlow(assertMarketCode(code), options);
 }
 
 export async function getDailyCapitalFlow(
   code: string,
-  options: Parameters<typeof fetchDailyCapitalFlow>[1] = {},
-): Promise<Awaited<ReturnType<typeof fetchDailyCapitalFlow>>> {
+  options: GetDailyCapitalFlowOptions = {},
+): Promise<DailyCapitalFlowPoint[]> {
   return fetchDailyCapitalFlow(assertMarketCode(code), options);
 }
 
 export async function getMarginFinancingRecords(
   code: string,
-  options: FetchOptions = {},
-): Promise<Awaited<ReturnType<typeof fetchMarginFinancingRecords>>> {
+  options: LimitOptions = {},
+): Promise<StockMarginFinancingRecord[]> {
   return fetchMarginFinancingRecords(assertMarketCode(code), options);
 }
 
 export async function getDividendRecords(
   code: string,
-  options: Parameters<typeof fetchDividendRecords>[1] = {},
-): Promise<Awaited<ReturnType<typeof fetchDividendRecords>>> {
+  options: RequestOptions = {},
+): Promise<StockDividendRecord[]> {
   return fetchDividendRecords(assertMarketCode(code), options);
 }
-
-export {
-  buildBaiduQuotationUrl,
-  buildEastDailyCapitalFlowUrl,
-  buildEastFundDividendUrl,
-  buildEastMarginFinancingUrl,
-  buildEastMinuteCapitalFlowUrl,
-  buildEastStockDividendUrl,
-  buildSinaKlineUrl,
-  buildTencentDayUrl,
-  buildTencentMinuteUrl,
-  buildTencentOrderBookUrl,
-  buildTencentTradeTicksUrl,
-  parseBaiduOrderBook,
-  parseBaiduTradeTicks,
-  parseEastDailyCapitalFlow,
-  parseEastFundDividends,
-  parseEastMarginFinancing,
-  parseEastMinuteCapitalFlow,
-  parseEastStockDividends,
-  parseSinaBars,
-  parseTencentDayBars,
-  parseTencentMinuteBars,
-  parseTencentOrderBook,
-  parseTencentTradeTicks,
-};

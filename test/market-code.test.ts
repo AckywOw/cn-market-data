@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assertMarketCode, getDividendRecords, getKlineBars } from '../src/index.js';
+import {
+  assertMarketCode,
+  getDividendRecords,
+  getKlineBars,
+} from '../src/index.js';
 
 describe('assertMarketCode', () => {
   it('accepts A-share and China ETF codes and lowercases them', () => {

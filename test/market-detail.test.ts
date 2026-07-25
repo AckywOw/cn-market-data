@@ -1,19 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildBaiduQuotationUrl,
+  parseBaiduOrderBook,
+  parseBaiduTradeTicks,
+} from '../src/vendors/baidu/quotation.js';
+import {
   buildEastDailyCapitalFlowUrl,
   buildEastMinuteCapitalFlowUrl,
+  parseEastDailyCapitalFlow,
+  parseEastMinuteCapitalFlow,
+} from '../src/vendors/eastmoney/capital-flow.js';
+import {
   buildTencentOrderBookUrl,
+  parseTencentOrderBook,
+  parseTencentTradeTicks,
+} from '../src/vendors/tencent/realtime.js';
+import {
   getDailyCapitalFlow,
   getMinuteCapitalFlow,
   getOrderBook,
   getTradeTicks,
-  parseBaiduOrderBook,
-  parseBaiduTradeTicks,
-  parseEastDailyCapitalFlow,
-  parseEastMinuteCapitalFlow,
-  parseTencentOrderBook,
-  parseTencentTradeTicks,
 } from '../src/index.js';
 
 afterEach(() => {

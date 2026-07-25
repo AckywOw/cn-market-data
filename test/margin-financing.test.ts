@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildEastMarginFinancingUrl,
-  getMarginFinancingRecords,
   parseEastMarginFinancing,
+} from '../src/vendors/eastmoney/margin.js';
+import {
+  getMarginFinancingRecords,
 } from '../src/index.js';
 
 afterEach(() => {

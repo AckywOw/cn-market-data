@@ -1,5 +1,5 @@
-import type { StockDividendRecord } from '../types.js';
-import { type Fetcher, dateOnly, fetchJson, optionalNumber, rawCode } from '../common.js';
+import type { StockDividendRecord } from '../../types.js';
+import { type Fetcher, dateOnly, fetchJson, optionalNumber, rawCode } from '../../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;
@@ -98,7 +98,7 @@ async function getFundDividendRecords(code: string, fetcher: Fetcher): Promise<S
   return parseEastFundDividends(await fetchJson(fetcher, buildEastFundDividendUrl(code)), code);
 }
 
-export async function getDividendRecords(code: string, options: FetchOptions = {}): Promise<StockDividendRecord[]> {
+export async function fetchDividendRecords(code: string, options: FetchOptions = {}): Promise<StockDividendRecord[]> {
   const fetcher = options.fetcher ?? fetch;
   const stockRecords = await getStockDividendRecords(code, fetcher);
   if (stockRecords.length > 0) return stockRecords;

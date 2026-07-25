@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-07-25
+
+### Changed
+
+- **Strict Facade:** root package exports only `get*` methods, `assertMarketCode`, and public types/options. Vendor `build*` / `parse*` are no longer exported from `cn-market-data` (still available inside the repo under `src/vendors/` for tests).
+- Adapters moved to `src/vendors/{sina,tencent,baidu,eastmoney}/`.
+- Unified exported options: `RequestOptions`, `LimitOptions`, `GetKlineBarsOptions`, `GetDailyCapitalFlowOptions`.
+- Added `ARCHITECTURE.md` describing Facade vs vendor boundaries.
+
 ## [1.0.0] - 2026-07-25
 
 ### Added
@@ -30,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial public release: kline, order book, trade ticks, capital flow, margin financing, dividends.
 
+[1.1.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rookie-ricardo/cn-market-data/compare/v0.1.1...v1.0.0
 [0.1.1]: https://github.com/rookie-ricardo/cn-market-data/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/rookie-ricardo/cn-market-data/releases/tag/v0.1.0

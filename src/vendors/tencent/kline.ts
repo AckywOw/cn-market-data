@@ -1,5 +1,5 @@
-import type { Frequency, KlineBar } from '../types.js';
-import { type Fetcher, dateOnly, fetchJson, finiteNumber } from '../common.js';
+import type { Frequency, KlineBar } from '../../types.js';
+import { type Fetcher, dateOnly, fetchJson, finiteNumber } from '../../common.js';
 
 const TENCENT_DAY_UNIT: Partial<Record<Frequency, string>> = {
   '1d': 'day',

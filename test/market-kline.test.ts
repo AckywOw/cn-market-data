@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildSinaKlineUrl,
+  parseSinaBars,
+} from '../src/vendors/sina/kline.js';
+import {
   buildTencentDayUrl,
   buildTencentMinuteUrl,
-  getKlineBars,
-  parseSinaBars,
   parseTencentDayBars,
   parseTencentMinuteBars,
+} from '../src/vendors/tencent/kline.js';
+import {
+  getKlineBars,
 } from '../src/index.js';
 
 describe('market kline URL builders', () => {

@@ -1,5 +1,5 @@
-import type { StockOrderBook, StockTradeTick } from '../types.js';
-import { type Fetcher, fetchText, finiteNumber } from '../common.js';
+import type { StockOrderBook, StockTradeTick } from '../../types.js';
+import { type Fetcher, fetchText, finiteNumber } from '../../common.js';
 import { orderBookLevel } from '../order-book.js';
 
 export function buildTencentOrderBookUrl(code: string): string {

@@ -1,5 +1,5 @@
-import type { StockMarginFinancingRecord } from '../types.js';
-import { type Fetcher, assignNumber, fetchJson, rawCode } from '../common.js';
+import type { StockMarginFinancingRecord } from '../../types.js';
+import { type Fetcher, assignNumber, fetchJson, rawCode } from '../../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;
@@ -62,7 +62,7 @@ export function parseEastMarginFinancing(
   });
 }
 
-export async function getMarginFinancingRecords(
+export async function fetchMarginFinancingRecords(
   code: string,
   options: FetchOptions = {},
 ): Promise<StockMarginFinancingRecord[]> {

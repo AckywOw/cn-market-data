@@ -1,5 +1,5 @@
-import type { CapitalFlowPoint, DailyCapitalFlowPoint } from '../types.js';
-import { type Fetcher, eastSecid, fetchJson, finiteNumber } from '../common.js';
+import type { CapitalFlowPoint, DailyCapitalFlowPoint } from '../../types.js';
+import { type Fetcher, eastSecid, fetchJson, finiteNumber } from '../../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;
@@ -64,13 +64,13 @@ export function parseEastDailyCapitalFlow(
     .filter((point) => (!range.startDate || point.tradeDate >= range.startDate) && (!range.endDate || point.tradeDate <= range.endDate));
 }
 
-export async function getMinuteCapitalFlow(code: string, options: FetchOptions = {}): Promise<CapitalFlowPoint[]> {
+export async function fetchMinuteCapitalFlow(code: string, options: FetchOptions = {}): Promise<CapitalFlowPoint[]> {
   const fetcher = options.fetcher ?? fetch;
   const limit = options.limit ?? DEFAULT_MINUTE_FLOW_COUNT;
   return parseEastMinuteCapitalFlow(await fetchJson(fetcher, buildEastMinuteCapitalFlowUrl(code)), code).slice(-limit);
 }
 
-export async function getDailyCapitalFlow(
+export async function fetchDailyCapitalFlow(
   code: string,
   options: FetchOptions & CapitalFlowRange = {},
 ): Promise<DailyCapitalFlowPoint[]> {

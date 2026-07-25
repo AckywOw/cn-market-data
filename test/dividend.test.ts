@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildEastFundDividendUrl,
   buildEastStockDividendUrl,
-  getDividendRecords,
   parseEastFundDividends,
   parseEastStockDividends,
+} from '../src/vendors/eastmoney/dividend.js';
+import {
+  getDividendRecords,
 } from '../src/index.js';
 
 afterEach(() => {
