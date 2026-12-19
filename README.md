@@ -119,6 +119,7 @@ Upstream vendors are unofficial public endpoints. Expect rate limits and occasio
 This package does **not** include throttling, retries, or caching. Every call sends a direct request to public upstreams (Sina, Tencent, Baidu, East Money), which are not officially supported APIs:
 
 - Burst traffic or high concurrency can trigger HTTP `429` / `403`, empty payloads, or temporary IP blocking.
+- **East Money capital flow is the most fragile pair:** `getMinuteCapitalFlow` (`push2`) and `getDailyCapitalFlow` (`push2his`) close the TCP connection right after the TLS handshake (`UND_ERR_SOCKET: other side closed`) when hit with a few rapid requests, and stay throttled for a cool-down period. Cache results, keep these calls sequential with a multi-second gap, and back off on connection resets. There is no drop-in fallback for their five-bucket breakdown (`主力 / 小单 / 中单 / 大单 / 超大单`); other East Money data-center reports and Sina only expose partial fields.
 - Fallback paths issue a **second request** when the primary fails or returns empty — a failing primary doubles upstream traffic.
 - Rate-limit responses are not retried or surfaced separately; a failed primary silently falls through to the fallback (the final error keeps the primary failure as its `cause`).
 - Each request is aborted after `timeoutMs` (default 15 s); a timeout on the primary still triggers the fallback request.
@@ -529,7 +530,7 @@ await getKlineBars('sh600519', {
 
 ## Development & testing
 
-All Facade tests hit **real upstreams** (no mocked network), so the suite requires network access to Sina, Tencent, Baidu and East Money:
+All Facade tests hit **real upstreams** (no mocked network), so the suite requires network access to Sina, Tencent, Baidu and East Money. Capital-flow tests are spaced apart with a 3 s gap because East Money `push2` / `push2his` throttle burst requests by dropping the connection; if the suite runs while that IP-level throttle is active, wait for the cool-down and re-run.
 
 ```bash
 npm install

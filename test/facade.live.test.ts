@@ -10,6 +10,22 @@ import {
   getTradeTicks,
 } from '../src/index.js';
 
+const CAPITAL_FLOW_REQUEST_GAP_MS = 3_000;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// East Money push2 / push2his rate-limit bursts aggressively: after a few rapid
+// requests the upstream accepts the TLS handshake and then closes the connection
+// (Node: UND_ERR_SOCKET "other side closed"). Space capital-flow calls out so
+// the live suite does not trip the limit. If upstream is already throttled,
+// wait for the cooldown before re-running the suite.
+async function callCapitalFlow<T>(request: () => Promise<T>): Promise<T> {
+  await delay(CAPITAL_FLOW_REQUEST_GAP_MS);
+  return request();
+}
+
 function assertFinitePositive(value: number, label: string) {
   expect(Number.isFinite(value), `${label} should be finite`).toBe(true);
 }
@@ -123,7 +139,7 @@ describe('getMinuteCapitalFlow / getDailyCapitalFlow', () => {
   it(
     'returns minute capital flow for sh601398',
     async () => {
-      const points = await getMinuteCapitalFlow('sh601398', { limit: 30 });
+      const points = await callCapitalFlow(() => getMinuteCapitalFlow('sh601398', { limit: 30 }));
       expect(Array.isArray(points)).toBe(true);
       if (points.length === 0) return;
       const point = points.at(-1)!;
@@ -137,7 +153,7 @@ describe('getMinuteCapitalFlow / getDailyCapitalFlow', () => {
   it(
     'returns daily capital flow for sh601398',
     async () => {
-      const points = await getDailyCapitalFlow('sh601398', { limit: 40 });
+      const points = await callCapitalFlow(() => getDailyCapitalFlow('sh601398', { limit: 40 }));
       expect(points.length).toBeGreaterThan(5);
       const point = points.at(-1)!;
       expect(point.code).toBe('sh601398');
@@ -150,16 +166,18 @@ describe('getMinuteCapitalFlow / getDailyCapitalFlow', () => {
   it(
     'filters daily capital flow by date range',
     async () => {
-      const recent = await getDailyCapitalFlow('sh601398', { limit: 60 });
+      const recent = await callCapitalFlow(() => getDailyCapitalFlow('sh601398', { limit: 60 }));
       expect(recent.length).toBeGreaterThan(5);
       const startDate = recent[Math.floor(recent.length / 2)]!.tradeDate;
       const endDate = recent.at(-1)!.tradeDate;
 
-      const points = await getDailyCapitalFlow('sh601398', {
-        startDate,
-        endDate,
-        limit: 60,
-      });
+      const points = await callCapitalFlow(() =>
+        getDailyCapitalFlow('sh601398', {
+          startDate,
+          endDate,
+          limit: 60,
+        }),
+      );
       expect(points.length).toBeGreaterThan(0);
       for (const point of points) {
         expect(point.tradeDate >= startDate).toBe(true);

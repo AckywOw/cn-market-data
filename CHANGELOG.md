@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RequestOptions.timeoutMs` — per-request timeout (default `15000` ms) wired through `AbortSignal` to `fetcher`.
 - `getDividendRecords(code, { limit? })` — paginated dividend history (`limit` default `500`, 500-row upstream pages).
 - README: Rate limits & responsible use section, improved structure, and sponsor section (ChartsReplay).
+- Live capital-flow tests now space requests 3 s apart (with a note) to avoid East Money `push2` / `push2his` burst throttling; README documents the limitation and that no drop-in fallback exists.
 
 ### Fixed
 
