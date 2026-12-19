@@ -1,6 +1,6 @@
 {
   "name": "cn-market-data",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A-share and China ETF market data Facade (SH/SZ only): kline, order book, ticks, capital flow, margin financing, dividends. Hong Kong not supported.",
   "type": "module",
   "main": "./dist/index.js",
