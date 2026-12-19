@@ -1,5 +1,5 @@
 import type { StockOrderBook, StockTradeTick } from '../../types.js';
-import { type Fetcher, fetchText, finiteNumber } from '../../common.js';
+import { DEFAULT_TIMEOUT_MS, type Fetcher, fetchText, finiteNumber } from '../../common.js';
 import { orderBookLevel } from '../order-book.js';
 
 export function buildTencentOrderBookUrl(code: string): string {
@@ -13,14 +13,17 @@ export function buildTencentTradeTicksUrl(code: string, page = 0): string {
     c: code,
     p: String(page),
   });
-  return `http://stock.gtimg.cn/data/index.php?${params.toString()}`;
+  return `https://stock.gtimg.cn/data/index.php?${params.toString()}`;
 }
 
 export function parseTencentOrderBook(text: string, code: string): StockOrderBook | null {
   const segment = text
     .split(';')
     .map((item) => item.trim())
-    .find((item) => item.includes(`_${code}=`) || item.includes(`=${code}`) || item.includes('~'));
+    .find((item) => {
+      const eq = item.indexOf('=');
+      return eq > 0 && item.slice(0, eq).endsWith(code);
+    });
   if (!segment) return null;
 
   const start = segment.indexOf('"');
@@ -70,10 +73,18 @@ export function parseTencentTradeTicks(text: string, code: string): StockTradeTi
     });
 }
 
-export async function getTencentOrderBook(code: string, fetcher: Fetcher): Promise<StockOrderBook | null> {
-  return parseTencentOrderBook(await fetchText(fetcher, buildTencentOrderBookUrl(code), 'gbk'), code);
+export async function getTencentOrderBook(
+  code: string,
+  fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<StockOrderBook | null> {
+  return parseTencentOrderBook(await fetchText(fetcher, buildTencentOrderBookUrl(code), 'gbk', timeoutMs), code);
 }
 
-export async function getTencentTradeTicks(code: string, fetcher: Fetcher): Promise<StockTradeTick[]> {
-  return parseTencentTradeTicks(await fetchText(fetcher, buildTencentTradeTicksUrl(code), 'gbk'), code);
+export async function getTencentTradeTicks(
+  code: string,
+  fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<StockTradeTick[]> {
+  return parseTencentTradeTicks(await fetchText(fetcher, buildTencentTradeTicksUrl(code), 'gbk', timeoutMs), code);
 }

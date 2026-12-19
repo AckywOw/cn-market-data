@@ -1,5 +1,5 @@
 import type { Frequency, KlineBar } from '../../types.js';
-import { type Fetcher, fetchJson, finiteNumber } from '../../common.js';
+import { DEFAULT_TIMEOUT_MS, type Fetcher, fetchJson, finiteNumber } from '../../common.js';
 
 type SinaKlineRow = {
   day: string;
@@ -23,7 +23,7 @@ const SINA_SCALE: Record<Frequency, number> = {
 
 export function buildSinaKlineUrl(code: string, frequency: Frequency, count: number): string {
   const scale = SINA_SCALE[frequency];
-  return `http://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=${code}&scale=${scale}&ma=5&datalen=${count}`;
+  return `https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=${code}&scale=${scale}&ma=5&datalen=${count}`;
 }
 
 export function parseSinaBars(rows: SinaKlineRow[]): KlineBar[] {
@@ -37,7 +37,13 @@ export function parseSinaBars(rows: SinaKlineRow[]): KlineBar[] {
   }));
 }
 
-export async function getSinaKlineBars(code: string, frequency: Frequency, count: number, fetcher: Fetcher): Promise<KlineBar[]> {
-  const payload = await fetchJson(fetcher, buildSinaKlineUrl(code, frequency, count));
+export async function getSinaKlineBars(
+  code: string,
+  frequency: Frequency,
+  count: number,
+  fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<KlineBar[]> {
+  const payload = await fetchJson(fetcher, buildSinaKlineUrl(code, frequency, count), timeoutMs);
   return parseSinaBars(payload as SinaKlineRow[]);
 }

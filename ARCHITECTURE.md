@@ -37,7 +37,7 @@ Consumer
 2. Implement adapter under `src/vendors/<source>/`.
 3. Expose a new `get*` on the Facade only.
 4. Document in README (API + error semantics).
-5. Add unit tests (Facade behavior + vendor parse fixtures as needed).
+5. Add/adjust tests in the live suite (`test/facade.live.test.ts`). The repo is live-only since v1.3.0; there are no mocked network / fixture suites.
 6. Bump version per `PUBLISHING.md` / SemVer.
 
 ## Market scope

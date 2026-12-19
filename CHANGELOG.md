@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `RequestOptions.timeoutMs` — per-request timeout (default `15000` ms) wired through `AbortSignal` to `fetcher`.
+- `getDividendRecords(code, { limit? })` — paginated dividend history (`limit` default `500`, 500-row upstream pages).
+- README: Rate limits & responsible use section, improved structure, and sponsor section (ChartsReplay).
+
+### Fixed
+
+- `limit <= 0` now returns `[]` (and skips the request) instead of returning all rows via `slice(-0)`.
+- Tencent order-book parser matches the requested code segment instead of any segment containing `~`.
+- Fallback failures now include both primary and fallback error messages, with the primary error as `cause`; HTTP errors include status and URL; non-JSON bodies report the URL.
+- Sina / Tencent upstream URLs switched from `http://` to `https://`.
+- Hoisted the Shanghai time `Intl.DateTimeFormat` formatter out of per-tick parsing.
+
 ## [1.3.0] - 2026-07-25
 
 ### Changed

@@ -4,6 +4,7 @@ import { type Fetcher, assignNumber, fetchJson, rawCode } from '../../common.js'
 type FetchOptions = {
   fetcher?: Fetcher;
   limit?: number;
+  timeoutMs?: number;
 };
 
 const DEFAULT_MARGIN_FINANCING_DAYS = 7;
@@ -68,5 +69,7 @@ export async function fetchMarginFinancingRecords(
 ): Promise<StockMarginFinancingRecord[]> {
   const fetcher = options.fetcher ?? fetch;
   const limit = options.limit ?? DEFAULT_MARGIN_FINANCING_DAYS;
-  return parseEastMarginFinancing(await fetchJson(fetcher, buildEastMarginFinancingUrl(code, limit)), code, limit);
+  if (!Number.isFinite(limit) || limit <= 0) return [];
+  const payload = await fetchJson(fetcher, buildEastMarginFinancingUrl(code, limit), options.timeoutMs);
+  return parseEastMarginFinancing(payload, code, limit);
 }

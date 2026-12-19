@@ -1,5 +1,5 @@
 import type { Frequency, KlineBar } from '../../types.js';
-import { type Fetcher, dateOnly, fetchJson, finiteNumber } from '../../common.js';
+import { DEFAULT_TIMEOUT_MS, type Fetcher, dateOnly, fetchJson, finiteNumber } from '../../common.js';
 
 const TENCENT_DAY_UNIT: Partial<Record<Frequency, string>> = {
   '1d': 'day',
@@ -13,7 +13,7 @@ export function buildTencentDayUrl(code: string, frequency: Frequency, count: nu
     throw new Error(`unsupported Tencent day frequency: ${frequency}`);
   }
 
-  return `http://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},${unit},,${dateOnly(endDate)},${count},qfq`;
+  return `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},${unit},,${dateOnly(endDate)},${count},qfq`;
 }
 
 export function buildTencentMinuteUrl(code: string, frequency: Frequency, count: number): string {
@@ -22,7 +22,7 @@ export function buildTencentMinuteUrl(code: string, frequency: Frequency, count:
     throw new Error(`unsupported Tencent minute frequency: ${frequency}`);
   }
 
-  return `http://ifzq.gtimg.cn/appstock/app/kline/mkline?param=${code},m${minute},,${count}`;
+  return `https://ifzq.gtimg.cn/appstock/app/kline/mkline?param=${code},m${minute},,${count}`;
 }
 
 export function parseTencentDayBars(payload: unknown, code: string, unit: string): KlineBar[] {
@@ -77,13 +77,14 @@ export async function getTencentDayKlineBars(
   count: number,
   endDate: string,
   fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<KlineBar[]> {
   const unit = TENCENT_DAY_UNIT[frequency];
   if (!unit) {
     throw new Error(`unsupported day frequency: ${frequency}`);
   }
 
-  const payload = await fetchJson(fetcher, buildTencentDayUrl(code, frequency, count, endDate));
+  const payload = await fetchJson(fetcher, buildTencentDayUrl(code, frequency, count, endDate), timeoutMs);
   return parseTencentDayBars(payload, code, unit);
 }
 
@@ -92,8 +93,9 @@ export async function getTencentMinuteKlineBars(
   frequency: Frequency,
   count: number,
   fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<KlineBar[]> {
   const minute = Number(frequency.slice(0, -1));
-  const payload = await fetchJson(fetcher, buildTencentMinuteUrl(code, frequency, count));
+  const payload = await fetchJson(fetcher, buildTencentMinuteUrl(code, frequency, count), timeoutMs);
   return parseTencentMinuteBars(payload, code, minute);
 }

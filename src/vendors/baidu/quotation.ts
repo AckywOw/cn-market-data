@@ -1,5 +1,5 @@
 import type { StockOrderBook, StockTradeTick } from '../../types.js';
-import { type Fetcher, fetchJson, rawCode, shanghaiTimeFromSeconds, finiteNumber } from '../../common.js';
+import { DEFAULT_TIMEOUT_MS, type Fetcher, fetchJson, rawCode, shanghaiTimeFromSeconds, finiteNumber } from '../../common.js';
 import { orderBookLevel } from '../order-book.js';
 
 export function buildBaiduQuotationUrl(code: string): string {
@@ -49,10 +49,18 @@ export function parseBaiduTradeTicks(payload: unknown, code: string): StockTrade
   });
 }
 
-export async function getBaiduOrderBook(code: string, fetcher: Fetcher): Promise<StockOrderBook | null> {
-  return parseBaiduOrderBook(await fetchJson(fetcher, buildBaiduQuotationUrl(code)), code);
+export async function getBaiduOrderBook(
+  code: string,
+  fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<StockOrderBook | null> {
+  return parseBaiduOrderBook(await fetchJson(fetcher, buildBaiduQuotationUrl(code), timeoutMs), code);
 }
 
-export async function getBaiduTradeTicks(code: string, fetcher: Fetcher): Promise<StockTradeTick[]> {
-  return parseBaiduTradeTicks(await fetchJson(fetcher, buildBaiduQuotationUrl(code)), code);
+export async function getBaiduTradeTicks(
+  code: string,
+  fetcher: Fetcher,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<StockTradeTick[]> {
+  return parseBaiduTradeTicks(await fetchJson(fetcher, buildBaiduQuotationUrl(code), timeoutMs), code);
 }

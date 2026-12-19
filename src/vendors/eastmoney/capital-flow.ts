@@ -1,9 +1,10 @@
 import type { CapitalFlowPoint, DailyCapitalFlowPoint } from '../../types.js';
-import { type Fetcher, eastSecid, fetchJson, finiteNumber } from '../../common.js';
+import { type Fetcher, eastSecid, fetchJson, finiteNumber, sliceLast } from '../../common.js';
 
 type FetchOptions = {
   fetcher?: Fetcher;
   limit?: number;
+  timeoutMs?: number;
 };
 
 type CapitalFlowRange = {
@@ -67,7 +68,9 @@ export function parseEastDailyCapitalFlow(
 export async function fetchMinuteCapitalFlow(code: string, options: FetchOptions = {}): Promise<CapitalFlowPoint[]> {
   const fetcher = options.fetcher ?? fetch;
   const limit = options.limit ?? DEFAULT_MINUTE_FLOW_COUNT;
-  return parseEastMinuteCapitalFlow(await fetchJson(fetcher, buildEastMinuteCapitalFlowUrl(code)), code).slice(-limit);
+  if (!Number.isFinite(limit) || limit <= 0) return [];
+  const payload = await fetchJson(fetcher, buildEastMinuteCapitalFlowUrl(code), options.timeoutMs);
+  return sliceLast(parseEastMinuteCapitalFlow(payload, code), limit);
 }
 
 export async function fetchDailyCapitalFlow(
@@ -76,5 +79,7 @@ export async function fetchDailyCapitalFlow(
 ): Promise<DailyCapitalFlowPoint[]> {
   const fetcher = options.fetcher ?? fetch;
   const limit = options.limit ?? DEFAULT_DAILY_FLOW_COUNT;
-  return parseEastDailyCapitalFlow(await fetchJson(fetcher, buildEastDailyCapitalFlowUrl(code)), code, options).slice(-limit);
+  if (!Number.isFinite(limit) || limit <= 0) return [];
+  const payload = await fetchJson(fetcher, buildEastDailyCapitalFlowUrl(code), options.timeoutMs);
+  return sliceLast(parseEastDailyCapitalFlow(payload, code, options), limit);
 }

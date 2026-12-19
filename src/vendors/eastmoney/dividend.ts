@@ -3,9 +3,12 @@ import { type Fetcher, dateOnly, fetchJson, optionalNumber, rawCode } from '../.
 
 type FetchOptions = {
   fetcher?: Fetcher;
+  limit?: number;
+  timeoutMs?: number;
 };
 
-const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_DIVIDEND_LIMIT = 500;
+const MAX_PAGE_SIZE = 500;
 
 function normalizeDate(value: unknown): string | null {
   const text = String(value ?? '').trim();
@@ -17,11 +20,11 @@ function isNonDistributionPlan(plan: string): boolean {
   return plan.includes('不分配') || plan.includes('不派');
 }
 
-export function buildEastStockDividendUrl(code: string, pageSize = DEFAULT_PAGE_SIZE): string {
+export function buildEastStockDividendUrl(code: string, pageSize = DEFAULT_DIVIDEND_LIMIT, pageNumber = 1): string {
   const params = new URLSearchParams({
     columns: 'ALL',
     filter: `(SECURITY_CODE="${rawCode(code)}")`,
-    pageNumber: '1',
+    pageNumber: String(pageNumber),
     pageSize: String(pageSize),
     reportName: 'RPT_SHAREBONUS_DET',
     sortColumns: 'REPORT_DATE',
@@ -33,12 +36,12 @@ export function buildEastStockDividendUrl(code: string, pageSize = DEFAULT_PAGE_
   return `https://datacenter-web.eastmoney.com/api/data/v1/get?${params.toString()}`;
 }
 
-export function buildEastFundDividendUrl(code: string, pageSize = DEFAULT_PAGE_SIZE): string {
+export function buildEastFundDividendUrl(code: string, pageSize = DEFAULT_DIVIDEND_LIMIT, pageNumber = 1): string {
   const params = new URLSearchParams({
     reportName: 'RPT_F10_FUND_DIVIDEND',
     columns: 'ALL',
     filter: `(SECURITY_CODE="${rawCode(code)}")`,
-    pageNumber: '1',
+    pageNumber: String(pageNumber),
     pageSize: String(pageSize),
     sortTypes: '-1',
     sortColumns: 'NOTICE_DATE',
@@ -90,17 +93,51 @@ export function parseEastFundDividends(payload: unknown, code: string): StockDiv
     .filter((record) => record.reportDate && record.dividendPlan && record.cashDividendPerShare !== null);
 }
 
-async function getStockDividendRecords(code: string, fetcher: Fetcher): Promise<StockDividendRecord[]> {
-  return parseEastStockDividends(await fetchJson(fetcher, buildEastStockDividendUrl(code)), code);
-}
+async function fetchDividendPages<T>(
+  fetcher: Fetcher,
+  buildUrl: (code: string, pageSize: number, pageNumber: number) => string,
+  parse: (payload: unknown, code: string) => T[],
+  code: string,
+  limit: number,
+  timeoutMs?: number,
+): Promise<T[]> {
+  const pageSize = Math.min(limit, MAX_PAGE_SIZE);
+  const records: T[] = [];
+  let totalPages = 1;
+  let pageNumber = 1;
 
-async function getFundDividendRecords(code: string, fetcher: Fetcher): Promise<StockDividendRecord[]> {
-  return parseEastFundDividends(await fetchJson(fetcher, buildEastFundDividendUrl(code)), code);
+  do {
+    const payload = await fetchJson(fetcher, buildUrl(code, pageSize, pageNumber), timeoutMs);
+    const pages = (payload as { result?: { pages?: unknown } | null }).result?.pages;
+    if (typeof pages === 'number' && Number.isFinite(pages)) totalPages = pages;
+    records.push(...parse(payload, code));
+    pageNumber += 1;
+  } while (records.length < limit && pageNumber <= totalPages);
+
+  return records.slice(0, limit);
 }
 
 export async function fetchDividendRecords(code: string, options: FetchOptions = {}): Promise<StockDividendRecord[]> {
   const fetcher = options.fetcher ?? fetch;
-  const stockRecords = await getStockDividendRecords(code, fetcher);
+  const limit = options.limit ?? DEFAULT_DIVIDEND_LIMIT;
+  if (!Number.isFinite(limit) || limit <= 0) return [];
+
+  const stockRecords = await fetchDividendPages(
+    fetcher,
+    buildEastStockDividendUrl,
+    parseEastStockDividends,
+    code,
+    limit,
+    options.timeoutMs,
+  );
   if (stockRecords.length > 0) return stockRecords;
-  return getFundDividendRecords(code, fetcher);
+
+  return fetchDividendPages(
+    fetcher,
+    buildEastFundDividendUrl,
+    parseEastFundDividends,
+    code,
+    limit,
+    options.timeoutMs,
+  );
 }
